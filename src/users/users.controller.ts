@@ -9,14 +9,17 @@ import {
   Request,
   HttpCode,
   HttpStatus,
+  Post,
 } from '@nestjs/common';
 import { AuthGuard } from '../auth/guards/auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Controller('users')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, RolesGuard)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
@@ -29,6 +32,7 @@ export class UsersController {
   }
 
   @Get()
+  @Roles('admin')
   async getAllUsers() {
     const users = await this.usersService.findAll();
     const data = users.map((user) => ({
@@ -42,6 +46,7 @@ export class UsersController {
   }
 
   @Get(':id')
+  @Roles('admin')
   async getUserById(@Param('id') id: string) {
     const user = await this.usersService.findById(+id);
     if (!user) {
@@ -62,6 +67,7 @@ export class UsersController {
   }
 
   @Patch(':id')
+  @Roles('admin')
   async updateUser(
     @Param('id') id: string,
     @Body() updateUserDto: UpdateUserDto,
@@ -78,6 +84,7 @@ export class UsersController {
   }
 
   @Delete(':id')
+  @Roles('admin')
   @HttpCode(HttpStatus.OK)
   async softDeleteUser(@Param('id') id: string) {
     await this.usersService.softDelete(+id);
@@ -87,6 +94,7 @@ export class UsersController {
   }
 
   @Patch(':id/reset-password')
+  @Roles('admin')
   async resetPassword(
     @Param('id') id: string,
     @Body() resetPasswordDto: ResetPasswordDto,
